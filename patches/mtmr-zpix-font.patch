@@ -1,0 +1,55 @@
+--- a/MTMR/CBridge/TouchBarPrivateApi-Bridging.h
++++ b/MTMR/CBridge/TouchBarPrivateApi-Bridging.h
+@@ -1,3 +1,4 @@
++#import <libproc.h>
+ //
+ //  TouchBarPrivateApi-Bridging.h
+ //  MTMR
+--- a/MTMR/CustomButtonTouchBarItem.swift
++++ b/MTMR/CustomButtonTouchBarItem.swift
+@@ -412,7 +412,7 @@
+         paragraph.alignment = .center
+         paragraph.lineBreakMode = .byTruncatingTail
+         return NSAttributedString(string: self, attributes: [.foregroundColor: NSColor.white,
+-            .font: NSFont.systemFont(ofSize: 15), .baselineOffset: 1, .paragraphStyle: paragraph])
++            .font: NSFont(name: "Zpix", size: 14) ?? NSFont.systemFont(ofSize: 15), .baselineOffset: 1, .paragraphStyle: paragraph])
+     }
+ }
+ 
+--- a/MTMR/Customizer/CustomizerView.swift
++++ b/MTMR/Customizer/CustomizerView.swift
+@@ -11,11 +11,7 @@
+ extension View {
+     /// `onChange(of:)` changed its signature in macOS 14 (the old one is deprecated); the deployment target is 12.
+     @ViewBuilder func onValueChange<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
+-        if #available(macOS 14.0, *) {
+-            onChange(of: value) { _, newValue in action(newValue) }
+-        } else {
+-            onChange(of: value, perform: action)
+-        }
++        onChange(of: value, perform: action)
+     }
+ }
+ 
+--- a/MTMR/Widgets/WidgetProtocol.swift
++++ b/MTMR/Widgets/WidgetProtocol.swift
+@@ -19,7 +19,7 @@
+     @MainActor static func widgetTimer(every interval: TimeInterval, mode: RunLoop.Mode = .default,
+                                        action: @escaping @MainActor () -> Void) -> Timer {
+         let timer = Timer(timeInterval: interval, repeats: true) { _ in
+-            MainActor.assumeIsolated { action() }
++            Task { @MainActor in action() }
+         }
+         RunLoop.main.add(timer, forMode: mode)
+         return timer
+--- a/MTMR/Widgets/CodexBarItems.swift
++++ b/MTMR/Widgets/CodexBarItems.swift
+@@ -679,7 +679,7 @@
+     private func startFrameUpdates() {
+         let timer = Timer(timeInterval: 1.0 / 12.0, repeats: true) { [weak self] _ in
+             // This timer is installed on RunLoop.main below.
+-            MainActor.assumeIsolated {
++            Task { @MainActor in
+                 self?.needsDisplay = true
+                 self?.previewChanges?.send()
+             }

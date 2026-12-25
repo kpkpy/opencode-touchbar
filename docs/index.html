@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenCode Touch Bar — Pixel cockpit for OpenCode</title>
+<meta name="description" content="A pixel-perfect, zero-noise Touch Bar cockpit for OpenCode: live session tabs, quota capsules, token burn chart, and CPU/MEM gauges.">
+<link rel="icon" href="assets/logo.svg">
+<style>
+  :root{
+    --bg:#07080b; --panel:#0e1119; --panel2:#121624; --line:#20263a;
+    --ink:#f0f2fb; --muted:#8d94ad; --dim:#5b6280; --accent:#a8abf7;
+    --amber:#f7e6a8; --coral:#f0a9a2; --mono:"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .bg-grid{position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(#151a2a 1px,transparent 1px),linear-gradient(90deg,#151a2a 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0,#000 0%,transparent 65%)}
+  header.hero{position:relative;padding:72px 0 46px;text-align:center}
+  .logo{width:92px;height:92px;border-radius:24px;box-shadow:0 0 0 1px var(--line),0 24px 60px -20px rgba(168,171,247,.45);background:#0b0d13}
+  .eyebrow{display:inline-block;margin:22px 0 12px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font:12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(14,17,25,.8)}
+  h1{font-size:clamp(38px,6vw,68px);line-height:1.05;letter-spacing:-.04em;margin:10px 0 14px;font-weight:800}
+  h1 span{color:var(--accent)}
+  .lede{max-width:680px;margin:0 auto;color:var(--muted);font-size:18px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;transition:.15s}
+  .btn.primary{background:var(--accent);color:#0a0b10;border-color:var(--accent);font-weight:650}
+  .btn:hover{transform:translateY(-1px);text-decoration:none;border-color:var(--accent)}
+  .touchbar-showcase{margin:42px auto 0;max-width:980px;padding:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#151925,#0b0e16);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(168,171,247,.08) inset}
+  .touchbar-rail{border-radius:10px;overflow:hidden;border:1px solid #262c42;background:#000}
+  .touchbar-rail img{display:block;width:100%;height:auto}
+  .touchbar-caption{display:flex;justify-content:space-between;gap:12px;padding:10px 4px 0;color:var(--dim);font:12px/1.5 var(--mono)}
+  section{padding:64px 0}
+  .kicker{font:12px/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  h2{font-size:clamp(26px,3.5vw,40px);letter-spacing:-.03em;line-height:1.15;margin:0 0 12px}
+  .sec-lede{color:var(--muted);max-width:720px;margin:0 0 30px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
+  .card{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel),#0a0d15)}
+  .card .ico{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;margin-bottom:14px;background:#0a0d15;color:var(--accent);font:13px/1 var(--mono)}
+  .card h3{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .shots{display:grid;gap:18px}
+  .shot{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#121624,#080a10);padding:14px}
+  .shot img{display:block;width:100%;height:auto;border-radius:8px;background:#000;border:1px solid #22283c}
+  .shot small{display:block;margin-top:10px;color:var(--dim);font:12px/1.5 var(--mono)}
+  table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font:12px/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:#0b0f19}
+  tr:last-child td{border-bottom:0}
+  td code,p code,li code{font-family:var(--mono);font-size:.9em;background:#111524;border:1px solid #1f263a;border-radius:6px;padding:1px 6px;color:#cfd5f5}
+  .glyph{display:inline-block;width:1.3em;text-align:center}
+  .blue{color:var(--accent)} .amber{color:var(--amber)} .coral{color:var(--coral)}
+  pre{margin:0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#0a0d15;overflow:auto;font:13px/1.7 var(--mono);color:#cdd4f2}
+  .steps{counter-reset:s;display:grid;gap:18px}
+  .step{position:relative;padding-left:52px}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font:13px/1 var(--mono);color:var(--accent)}
+  .step h3{margin:4px 0 8px;font-size:16px}
+  .step p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pill{font:12px/1.4 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--panel)}
+  footer{border-top:1px solid var(--line);padding:34px 0 48px;color:var(--dim);font-size:13px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .blink{display:inline-block;width:8px;height:8px;background:var(--ink);vertical-align:1px;animation:b 4s infinite;margin-right:4px}
+  @keyframes b{0%,100%{opacity:1}25%{opacity:.55}50%{opacity:.2}75%{opacity:.55}}
+  .hero-bar{display:inline-flex;align-items:center;gap:8px;font:13px/1 var(--mono);color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<header class="hero wrap">
+  <img class="logo" src="assets/logo.svg" alt="logo">
+  <div><span class="eyebrow">macOS · Touch Bar · OpenCode</span></div>
+  <h1>OpenCode <span>Touch Bar</span></h1>
+  <p class="lede">A pixel-perfect, zero-noise cockpit for OpenCode. Live session tabs, plan quota capsules, a 24-hour token-burn dot chart and CPU/MEM gauges — rendered in calm monochrome on the one screen that is always in view.</p>
+  <div class="cta">
+    <a class="btn primary" href="#install">Get started</a>
+    <a class="btn" href="https://github.com/">View source →</a>
+  </div>
+  <div class="hero-bar"><span class="blink"></span><span>3 sessions· unread + running</span><span style="color:var(--accent)">▣</span><span>needs approval</span></div>
+
+  <div class="touchbar-showcase">
+    <div class="touchbar-rail"><img src="assets/touchbar-sessions.png" alt="OpenCode Touch Bar — live sessions"></div>
+    <div class="touchbar-caption"><span>actual Touch Bar capture · 2170×60</span><span>macOS 15.6 · MacBookPro15,2</span></div>
+  </div>
+</header>
+
+<section class="wrap">
+  <div class="kicker">Why</div>
+  <h2>Your Touch Bar should work like a cockpit, not a shortcut dump.</h2>
+  <p class="sec-lede">When several OpenCode sessions run in parallel, attention is the scarce resource. This bar tells you what needs you, what is still working, and how much plan quota is left — without a single wasted pixel.</p>
+  <div class="grid g3">
+    <div class="card"><div class="ico">▣</div><h3>Attention-first sessions</h3><p>Needs-confirmation on the far left, completed-unread next, running sessions on the right. Each tab is a compact 3-character marquee that opens the exact session with one tap.</p></div>
+    <div class="card"><div class="ico">⣿</div><h3>Braille quota capsules</h3><p>5H / W / M remaining quota drawn as 16-dot dot-matrix bars. Soft amber under 20%, coral under 10%. Tap to refresh.</p></div>
+    <div class="card"><div class="ico">⣄</div><h3>24-hour token burn</h3><p>A tiny 24-column dot-matrix chart from your local OpenCode SQLite database. Tap for 24h total, peak hour and current hour.</p></div>
+    <div class="card"><div class="ico">CPU</div><h3>Vitals only when idle</h3><p>Single horizontal dot-matrix bars for CPU and memory. They show up when no session needs you, and expand into a full detail panel right on the Touch Bar.</p></div>
+    <div class="card"><div class="ico">◫</div><h3>Zero-flash layout</h3><p>A static 9-slot MTMR layout with collapsible script widgets. Finishing a session never restarts the app, never flashes the bar, never drops a tab.</p></div>
+    <div class="card"><div class="ico">Aa</div><h3>Pixel monochrome theme</h3><p>A licensed pixel font, Braille glyphs and a restrained off-white / periwinkle palette. Color is reserved for meaning, never decoration.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="kicker">Gallery</div>
+  <h2>Actual captures. Real Touch Bar.</h2>
+  <div class="shots">
+    <div class="shot"><img src="assets/touchbar-sessions.png" alt="sessions"><small>01 · Session strip — 3 compact tabs, CPU/MEM, USAGE, RST, REM</small></div>
+    <div class="shot"><img src="assets/touchbar-idle.png" alt="idle"><small>02 · Idle dashboard — no sessions need attention</small></div>
+    <div class="shot"><img src="assets/touchbar-detail.png" alt="detail"><small>03 · CPU / MEM detail — tap the bars, BACK returns to the bar</small></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="kicker">Progressive density</div>
+  <h2>It gives space back to sessions — then gives it back to you.</h2>
+  <p class="sec-lede">Status widgets collapse one by one as sessions need more room, and return the moment they finish. <b>ESC is never touched.</b></p>
+  <table>
+    <thead><tr><th>Sessions needing attention</th><th>Layout</th></tr></thead>
+    <tbody>
+      <tr><td><code>0</code></td><td>Idle dashboard — CPU/MEM + USAGE + RST + REM</td></tr>
+      <tr><td><code>1–3</code></td><td>Default active area + all four status widgets</td></tr>
+      <tr><td><code>4–5</code></td><td>Sessions use the CPU/MEM slot — USAGE + RST + REM stay</td></tr>
+      <tr><td><code>6–7</code></td><td>Sessions use the USAGE slot — RST + REM stay</td></tr>
+      <tr><td><code>8–9</code></td><td>Sessions use the RST slot — REM stays</td></tr>
+      <tr><td><code>10+</code></td><td>ESC + 9-tab scrolling window + REM. Two-finger swipe to scroll</td></tr>
+    </tbody>
+  </table>
+  <div class="pill-row">
+    <span class="pill"><span class="glyph blue">▣</span> needs confirmation</span>
+    <span class="pill"><span class="glyph">■</span> completed · unread</span>
+    <span class="pill"><span class="glyph blink"></span> running · breathing</span>
+    <span class="pill">2-finger swipe · scroll 10+</span>
+    <span class="pill">ESC · always present</span>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <div class="kicker">Install</div>
+  <h2>From zero to pixel cockpit in four small steps.</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>Build MTMR 0.29.1 with a pixel font</h3>
+      <p>The bar runs on a patched MTMR (the patch also fixes Xcode 14.3 / Swift 5.8 builds). A licensed CJK pixel font is required — e.g. Fusion Pixel (OFL-1.1) or your own Zpix license.</p>
+    </div>
+    <div class="step">
+      <h3>Grant Accessibility &amp; restart MTMR</h3>
+      <p>Re-signing changes the app identity; toggle MTMR off and on in System Settings → Privacy &amp; Security → Accessibility. Disable MTMR's old two-finger gestures so scrolling belongs to the session strip.</p>
+    </div>
+    <div class="step">
+      <h3>Run the installer</h3>
+      <pre>git clone https://github.com/&lt;you&gt;/opencode-touchbar.git
+cd opencode-touchbar
+./install.sh</pre>
+    </div>
+    <div class="step">
+      <h3>Optional: hold Touch Bar at 90%</h3>
+      <p>On Intel/T2 MacBook Pros, <code>tbkeep 90</code> pins the backlight at 90% (~323 nits) and keeps it there across reboots.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="kicker">Privacy &amp; truth</div>
+  <h2>Two different meters, clearly separated.</h2>
+  <div class="grid g2">
+    <div class="card"><h3><code>USAGE</code> · local signal</h3><p>Derived only from this Mac's <code>~/.local/share/opencode/opencode.db</code>. It tracks hourly tokens burned by local OpenCode sessions and is <b>not</b> plan-wide. Remote servers, Hermes or other tools do not affect it.</p></div>
+    <div class="card"><h3><code>REM 5H / W / M</code> · plan truth</h3><p>Fetched from OpenCode Go's <code>/zen/go/v1/usage</code> with your local key. This is the account/plan-level quota — anything using the same key counts toward it.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>OpenCode Touch Bar · MIT · built on <a href="https://github.com/Toxblh/MTMR">MTMR</a> + <a href="https://github.com/c0ldsheep/macbook-touch-bar-flicker-fix">tbkeep</a></div>
+    <div>No prompts, no responses, no keys ever read beyond the local usage endpoint.</div>
+  </div>
+</footer>
+</body>
+</html>
