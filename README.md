@@ -144,7 +144,7 @@ Install your licensed pixel font into `~/Library/Fonts/`, then grant **Accessibi
 ### 2. Install the Touch Bar scripts
 
 ```bash
-git clone https://github.com/<you>/opencode-touchbar.git
+git clone https://github.com/kpkpy/opencode-touchbar.git
 cd opencode-touchbar
 ./install.sh
 ```
